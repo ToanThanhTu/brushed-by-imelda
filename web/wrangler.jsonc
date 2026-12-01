@@ -1,0 +1,14 @@
+// Serves the static export from out/. This file must stay committed: without it, Wrangler
+// auto-detects Next.js, runs the OpenNext server adapter, and fails on a static export.
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "brushed-by-imelda",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "./out",
+    // A real 404 status for unknown URLs. "single-page-application" would answer every typo
+    // with the home page and a 200, which search engines treat as duplicate content.
+    "not_found_handling": "404-page",
+    "html_handling": "auto-trailing-slash",
+  },
+}

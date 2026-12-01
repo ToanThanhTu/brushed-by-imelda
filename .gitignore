@@ -1,0 +1,25 @@
+# Dependencies
+node_modules/
+
+# Build output
+.next/
+out/
+dist/
+.sanity/
+.wrangler/
+*.tsbuildinfo
+next-env.d.ts
+
+# Sanity schema extraction (intermediate; the generated types are committed)
+studio/schema.json
+
+# Environment
+.env
+.env.*
+!.env.example
+
+# OS and editor
+.DS_Store
+*.log
+.vscode/*
+!.vscode/extensions.json

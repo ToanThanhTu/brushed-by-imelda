@@ -1,0 +1,25 @@
+{
+  "name": "brushed-by-imelda",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@11.21.0",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "pnpm --parallel --recursive dev",
+    "dev:web": "pnpm --filter @brushed/web dev",
+    "dev:studio": "pnpm --filter @brushed/studio dev",
+    "build": "pnpm --recursive build",
+    "lint": "pnpm --recursive lint",
+    "typecheck": "pnpm --recursive typecheck",
+    "typegen": "pnpm --filter @brushed/studio typegen",
+    "seed": "pnpm --filter @brushed/studio seed",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
+  },
+  "devDependencies": {
+    "prettier": "^3.10.1",
+    "prettier-plugin-tailwindcss": "^0.8.1"
+  }
+}

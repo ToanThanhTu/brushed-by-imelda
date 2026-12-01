@@ -1,0 +1,6 @@
+pnpm-lock.yaml
+web/src/sanity/types.gen.ts
+**/.next
+**/out
+**/.sanity
+**/dist
