@@ -1,8 +1,8 @@
 import { HomeIcon } from '@sanity/icons/Home'
 import { defineArrayMember, defineField, defineType } from 'sanity'
 
-import { EMPHASIS_TIP } from '../lib/constants'
-import { eyebrowField, headingField, introFields, pointsField } from '../lib/fields'
+import { EMPHASIS_TIP, PHOTO_SIZES } from '../lib/constants'
+import { eyebrowField, headingField, introFields, photoField, pointsField } from '../lib/fields'
 
 export const homePage = defineType({
   name: 'homePage',
@@ -24,17 +24,17 @@ export const homePage = defineType({
         eyebrowField(),
         headingField('title', 'Main heading'),
         defineField({ name: 'lead', title: 'Introduction', type: 'text', rows: 3 }),
-        defineField({
+        photoField({
           name: 'image',
           title: 'Main photo',
-          type: 'siteImage',
-          description: 'A portrait-shaped photo. This is the first thing every visitor sees.',
+          size: PHOTO_SIZES.homeHero,
+          purpose: 'An upright (portrait) photo. This is the first thing every visitor sees.',
         }),
-        defineField({
+        photoField({
           name: 'detailImage',
           title: 'Small detail photo',
-          type: 'siteImage',
-          description: 'A close-up shown in the small oval, e.g. lips, eyes or a hair detail.',
+          size: PHOTO_SIZES.homeHeroDetail,
+          purpose: 'A close-up shown in the small frame, e.g. lips, eyes or a hair detail.',
         }),
       ],
     }),
@@ -93,7 +93,7 @@ export const homePage = defineType({
       fields: [
         ...introFields(),
         defineField({ name: 'body', title: 'Text', type: 'text', rows: 4 }),
-        defineField({ name: 'portrait', title: 'Your portrait', type: 'siteImage' }),
+        photoField({ name: 'portrait', title: 'Your portrait', size: PHOTO_SIZES.homePortrait }),
       ],
     }),
     defineField({

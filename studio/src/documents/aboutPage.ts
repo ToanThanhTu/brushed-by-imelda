@@ -1,7 +1,8 @@
 import { UserIcon } from '@sanity/icons/User'
 import { defineArrayMember, defineField, defineType } from 'sanity'
 
-import { introFields, pointsField } from '../lib/fields'
+import { PHOTO_SIZES } from '../lib/constants'
+import { introFields, photoField, pointsField } from '../lib/fields'
 
 export const aboutPage = defineType({
   name: 'aboutPage',
@@ -29,7 +30,7 @@ export const aboutPage = defineType({
           rows: 10,
           description: 'Leave an empty line between paragraphs.',
         }),
-        defineField({ name: 'portrait', title: 'Your portrait', type: 'siteImage' }),
+        photoField({ name: 'portrait', title: 'Your portrait', size: PHOTO_SIZES.aboutPortrait }),
       ],
     }),
     defineField({
@@ -59,8 +60,12 @@ export const aboutPage = defineType({
         ...introFields(),
         defineField({ name: 'body', title: 'Text', type: 'text', rows: 4 }),
         pointsField('points', 'Kit & hygiene promises'),
-        defineField({ name: 'image', title: 'Main photo', type: 'siteImage' }),
-        defineField({ name: 'detailImage', title: 'Small detail photo', type: 'siteImage' }),
+        photoField({ name: 'image', title: 'Main photo', size: PHOTO_SIZES.locationMain }),
+        photoField({
+          name: 'detailImage',
+          title: 'Small detail photo',
+          size: PHOTO_SIZES.locationDetail,
+        }),
       ],
     }),
     defineField({

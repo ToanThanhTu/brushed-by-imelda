@@ -2,7 +2,8 @@ import { ImagesIcon } from '@sanity/icons/Images'
 import { orderRankField, orderRankOrdering } from '@sanity/orderable-document-list'
 import { defineField, defineType } from 'sanity'
 
-import { GALLERY_CATEGORIES, SERVICE_TYPES } from '../lib/constants'
+import { GALLERY_CATEGORIES, PHOTO_SIZES, SERVICE_TYPES } from '../lib/constants'
+import { photoField } from '../lib/fields'
 
 export const galleryImage = defineType({
   name: 'galleryImage',
@@ -11,11 +12,12 @@ export const galleryImage = defineType({
   icon: ImagesIcon,
   orderings: [orderRankOrdering],
   fields: [
-    defineField({
+    photoField({
       name: 'image',
       title: 'Photo',
-      type: 'siteImage',
-      validation: (rule) => rule.required(),
+      size: PHOTO_SIZES.portfolio,
+      purpose: 'Any shape works: the full photo is shown when a visitor taps it.',
+      required: true,
     }),
     defineField({
       name: 'title',
