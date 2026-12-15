@@ -5,7 +5,10 @@ import { dataset, projectId } from './src/env'
 export default defineCliConfig({
   api: { projectId, dataset },
   studioHost: 'brushedbyimelda',
-  deployment: { autoUpdates: true },
+  deployment: {
+    appId: 'pxgp6powm2mjgdqmihfjgw3t',
+    autoUpdates: true,
+  },
   typegen: {
     // The website owns the GROQ queries, so TypeGen scans it and writes types back into it.
     path: '../web/src/**/*.{ts,tsx}',
