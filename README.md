@@ -143,13 +143,24 @@ So the site cannot go live with a `[PRICE]` or a dead WhatsApp link in it.
 `web/wrangler.jsonc` must stay committed: without it Wrangler mistakes the project for a
 server-rendered Next.js app and the deploy fails.
 
+#### Soft launch on the free address
+
+Before the real domain exists, the site can run on its free Cloudflare address,
+`https://brushed-by-imelda.<your-subdomain>.workers.dev`. Skip step 4, and set
+`SITE_URL` to that address and `SITE_ENV=preview`. Preview builds accept `[placeholders]` and
+keep search engines out, so Imelda can finish the content on the live site. Replace the
+WhatsApp number before sharing the link: preview only warns about the placeholder.
+
+To go live properly: attach the domain (step 4), then change `SITE_URL` to it and `SITE_ENV`
+to `production`, and redeploy. The production build fails until every placeholder is gone.
+
 ### Publishing content: Sanity webhook to Cloudflare deploy hook
 
-1. Cloudflare: the Worker > **Settings > Build > Deploy hooks** > create `sanity-production` on
+1. Cloudflare: the Worker > **Settings > Builds > Deploy Hooks** > create `sanity-production` on
    `main`. Copy the URL.
-2. Sanity: [sanity.io/manage](https://www.sanity.io/manage) > the project > **API > Webhooks**
-   > create one: that URL, method `POST`, dataset `production`, triggers create, update and
-   > delete.
+2. Sanity: open [sanity.io/manage](https://www.sanity.io/manage), pick the project, then
+   **API**, then **Webhooks**, and create one with that URL, method `POST`, dataset
+   `production`, and triggers create, update and delete.
 
 A publish in the Studio now rebuilds the site; it is live in about one to two minutes.
 Bursts of edits collapse into a single build.
@@ -188,6 +199,11 @@ right of the document to see earlier versions and restore one.
    photo that arrives already shrunk can never be made sharp again.
 3. Click the **crop** icon on the photo and drag the circle onto the face. Every place the photo
    appears is cropped around that point.
+
+   Phones can store where a photo was taken inside the file, and anyone can download the
+   original. When you send photos to yourself or export them, turn location off first (on an
+   iPhone: **Share** > **Options** > turn off **Location**).
+
 4. Fill in **Describe the photo** (one sentence, e.g. "Bride with soft glam makeup and a low
    chignon"), a short **Caption**, and the **Category**.
 5. Turn on **Feature on home page** for your favourites. The first four appear there.
