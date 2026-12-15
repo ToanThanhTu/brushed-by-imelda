@@ -16,6 +16,16 @@ updates:
           ['next', 'react', 'react-dom', '@types/react', '@types/react-dom', 'eslint-config-next']
       tailwind:
         patterns: ['tailwindcss', '@tailwindcss/*', 'prettier-plugin-tailwindcss']
+      eslint:
+        patterns: ['eslint', '@eslint/*']
+    ignore:
+      # Types must match the Node runtime (.nvmrc). Bump both together, by hand.
+      - dependency-name: '@types/node'
+        update-types: ['version-update:semver-major']
+      # TypeScript 7 ships without the compiler API that typescript-eslint loads, so lint
+      # crashes. Remove once typescript-eslint supports it.
+      - dependency-name: 'typescript'
+        update-types: ['version-update:semver-major']
   - package-ecosystem: github-actions
     directory: /
     schedule:
