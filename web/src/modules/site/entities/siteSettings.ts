@@ -1,3 +1,5 @@
+import * as z from 'zod'
+
 import { nonEmpty, optionalText, text } from '@/lib/text'
 import { whatsappHref } from '@/lib/whatsapp'
 
@@ -64,10 +66,29 @@ function toWhatsApp(json: SiteSettingsModel, artistName: string): WhatsAppChanne
   }
 }
 
+// The Studio enforces both rules, but anything with API write access can skip the Studio, and
+// these values become link URLs. Mirror studio/src/documents/siteSettings.ts.
+const INSTAGRAM_HANDLE = /^[A-Za-z0-9._]{1,30}$/
+const EmailSchema = z.email()
+
 function toInstagram(json: SiteSettingsModel): InstagramChannel | null {
   const handle = json.instagramHandle?.trim().replace(/^@/, '')
   if (!json.instagramEnabled || !handle) return null
+  if (!INSTAGRAM_HANDLE.test(handle)) {
+    console.warn(`Instagram username "${handle}" is not valid, so the Instagram link is hidden.`)
+    return null
+  }
   return { handle, url: `https://www.instagram.com/${handle}/` }
+}
+
+function toEmail(value: string | null | undefined): string | null {
+  const email = optionalText(value)
+  if (!email) return null
+  if (!EmailSchema.safeParse(email).success) {
+    console.warn(`Email "${email}" is not valid, so the email link is hidden.`)
+    return null
+  }
+  return email
 }
 
 function toCta(cta: SiteSettingsModel['cta']): CtaEntity | null {
@@ -90,7 +111,7 @@ export const SiteSettingsEntity = {
       cta: toCta(json.cta),
       whatsapp: toWhatsApp(json, artistName),
       instagram: toInstagram(json),
-      email: optionalText(json.email),
+      email: toEmail(json.email),
       replyTime: optionalText(json.replyTime),
       abn: optionalText(json.abn),
       city: text(json.city),
