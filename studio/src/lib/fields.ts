@@ -1,4 +1,10 @@
-import { defineArrayMember, defineField, type ImageValue } from 'sanity'
+import { orderRankField } from '@sanity/orderable-document-list'
+import {
+  defineArrayMember,
+  defineField,
+  type ImageValue,
+  type InitialValueResolverContext,
+} from 'sanity'
 
 import { EMPHASIS_TIP, type PhotoSize } from './constants'
 import { describePhotoSize, validateImageSize } from './validation'
@@ -68,6 +74,30 @@ export function photoField({ name, title, size, purpose, required }: PhotoFieldO
     validation: (rule) => {
       const sized = rule.custom<ImageValue>((value) => validateImageSize(value, size))
       return required ? sized.required() : sized
+    },
+  })
+}
+
+/** LexoRank's lowest possible rank, and the midpoint of its range. */
+const LOWEST_RANK = '0|000000:'
+const MIDDLE_RANK = '0|hzzzzz:'
+
+/**
+ * Drag-to-order rank that puts new items at the top. The plugin ranks a new item one step
+ * before the current first item, but nothing can go below the lowest rank: in an empty list
+ * every new item would land on it and share it, leaving the order undefined. Starting an
+ * empty list in the middle of the range leaves room for every item after it.
+ */
+export function newestFirstRankField(type: string) {
+  const field = orderRankField({ type, newItemPosition: 'before' })
+  const pluginInitialValue = field.initialValue
+  if (typeof pluginInitialValue !== 'function') return field
+
+  return defineField({
+    ...field,
+    initialValue: async (params: unknown, context: InitialValueResolverContext) => {
+      const rank = await pluginInitialValue(params, context)
+      return rank === LOWEST_RANK ? MIDDLE_RANK : rank
     },
   })
 }

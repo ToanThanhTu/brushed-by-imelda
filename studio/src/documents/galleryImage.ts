@@ -1,9 +1,9 @@
 import { ImagesIcon } from '@sanity/icons/Images'
-import { orderRankField, orderRankOrdering } from '@sanity/orderable-document-list'
+import { orderRankOrdering } from '@sanity/orderable-document-list'
 import { defineField, defineType } from 'sanity'
 
 import { GALLERY_CATEGORIES, PHOTO_SIZES, SERVICE_TYPES } from '../lib/constants'
-import { photoField } from '../lib/fields'
+import { newestFirstRankField, photoField } from '../lib/fields'
 
 export const galleryImage = defineType({
   name: 'galleryImage',
@@ -47,7 +47,7 @@ export const galleryImage = defineType({
       initialValue: false,
       description: 'The first four featured photos appear on the home page.',
     }),
-    orderRankField({ type: 'galleryImage', newItemPosition: 'before' }),
+    newestFirstRankField('galleryImage'),
   ],
   preview: {
     select: { title: 'title', category: 'category', featured: 'featured', media: 'image' },
