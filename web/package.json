@@ -8,7 +8,7 @@
   },
   "scripts": {
     "dev": "next dev",
-    "build": "node scripts/clear-fetch-cache.mjs && next build",
+    "build": "node scripts/clear-fetch-cache.mjs && next build && node scripts/csp-hashes.mjs",
     "preview": "wrangler dev",
     "deploy": "wrangler deploy",
     "lint": "eslint .",
