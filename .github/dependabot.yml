@@ -4,6 +4,9 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    # Let a release age before proposing it, as pnpm's minimumReleaseAge does for installs.
+    cooldown:
+      default-days: 3
     open-pull-requests-limit: 5
     groups:
       sanity:
@@ -17,3 +20,5 @@ updates:
     directory: /
     schedule:
       interval: monthly
+    cooldown:
+      default-days: 3

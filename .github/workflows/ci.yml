@@ -16,17 +16,24 @@ jobs:
   checks:
     runs-on: ubuntu-latest
     env:
-      # Public identifiers, not secrets: set them under Settings > Secrets and variables > Variables.
-      SANITY_PROJECT_ID: ${{ vars.SANITY_PROJECT_ID }}
-      SANITY_STUDIO_PROJECT_ID: ${{ vars.SANITY_PROJECT_ID }}
+      # Public identifiers, not secrets: the project ID is in every image URL on the site.
+      # Written here rather than read from repository variables, which Dependabot runs may not get.
+      SANITY_PROJECT_ID: rv0map14
+      SANITY_STUDIO_PROJECT_ID: rv0map14
       SANITY_DATASET: production
-      SITE_URL: ${{ vars.SITE_URL }}
+      # Any valid URL: CI builds are never deployed.
+      SITE_URL: https://brushed-by-imelda.example
       # "preview" so pull requests build while placeholder content is still being replaced.
       SITE_ENV: preview
+    # Actions are pinned to full commit SHAs, so a moved tag cannot run unreviewed code.
+    # Dependabot still proposes updates for SHA pins.
     steps:
-      - uses: actions/checkout@v5
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          # Nothing pushes from CI, so do not leave the token in .git/config during the build.
+          persist-credentials: false
+      - uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v4.4.0
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
         with:
           node-version-file: .nvmrc
           cache: pnpm
