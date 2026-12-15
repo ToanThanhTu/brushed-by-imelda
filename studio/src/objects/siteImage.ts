@@ -1,11 +1,14 @@
 import { ImageIcon } from '@sanity/icons/Image'
-import { defineField, defineType, type ImageValue } from 'sanity'
+import { defineField, defineType } from 'sanity'
 
-import { validateAltText, validateImageSize } from '../lib/validation'
+import { validateAltText } from '../lib/validation'
 
 /**
  * The one photo type used everywhere on the site, so every image gets the same upload
  * guardrails: original files only, a focal point, and a description.
+ *
+ * Add it to a document with photoField(), never as a bare `type: 'siteImage'`: the size guide
+ * and the minimum size depend on where the photo appears, so they live on each field.
  *
  * HEIC is left out of `accept` deliberately: Sanity stores it but does not list it as a
  * transform source, so it could upload fine and then fail to resize. Phones convert to
@@ -16,17 +19,11 @@ export const siteImage = defineType({
   title: 'Photo',
   type: 'image',
   icon: ImageIcon,
-  description:
-    'Upload the original photo, straight from your phone or your photographer. Do not resize, ' +
-    'compress or screenshot it first: the website makes its own smaller copies automatically, ' +
-    'and a photo that arrives already shrunk can never be made sharp again. Then click the ' +
-    'crop icon and drag the circle onto the face, so it is never cut off.',
   options: {
     hotspot: true,
     metadata: ['lqip', 'palette'],
     accept: 'image/jpeg,image/png,image/webp,image/avif,image/tiff',
   },
-  validation: (rule) => rule.custom<ImageValue>(validateImageSize),
   fields: [
     defineField({
       name: 'alt',

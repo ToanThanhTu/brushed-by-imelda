@@ -51,12 +51,21 @@ export function Lightbox({ tiles, index, onIndexChange }: LightboxProps) {
 
       {current && (
         <figure className="flex flex-col items-center gap-4">
-          <SanityImage
-            image={current.full}
-            sizes="(min-width: 1100px) 1100px, 92vw"
-            eager
-            className="mx-auto h-auto max-h-[78svh] w-auto max-w-full"
-          />
+          {/* Sized from the photo's proportions before it loads, so the blur-up shows and the
+              caption does not jump. Width and height on <img> alone would collapse to 0x0 here. */}
+          <div
+            className="mx-auto"
+            style={{
+              width: `min(100%, calc(78svh * ${current.full.width} / ${current.full.height}))`,
+            }}
+          >
+            <SanityImage
+              image={current.full}
+              sizes="(min-width: 1100px) 1100px, 92vw"
+              eager
+              className="h-auto w-full"
+            />
+          </div>
           <figcaption className="flex flex-col items-center gap-1 text-center">
             <span className="font-serif text-[1.375rem] italic">{current.title}</span>
             <span

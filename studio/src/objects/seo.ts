@@ -1,6 +1,9 @@
 import { SearchIcon } from '@sanity/icons/Search'
 import { defineField, defineType } from 'sanity'
 
+import { PHOTO_SIZES } from '../lib/constants'
+import { photoField } from '../lib/fields'
+
 export const seo = defineType({
   name: 'seo',
   title: 'Search & sharing',
@@ -26,11 +29,12 @@ export const seo = defineType({
       validation: (rule) =>
         rule.max(160).error('Keep it under 160 characters or Google cuts it off.'),
     }),
-    defineField({
+    photoField({
       name: 'image',
       title: 'Sharing image',
-      type: 'siteImage',
-      description: 'Shown when the link is shared on WhatsApp, Facebook or Messenger.',
+      size: PHOTO_SIZES.sharing,
+      purpose:
+        'Shown when the link is shared on WhatsApp, Facebook or Messenger, cropped to a wide shape.',
     }),
   ],
 })

@@ -1,6 +1,8 @@
 import { CommentIcon } from '@sanity/icons/Comment'
-import { orderRankField, orderRankOrdering } from '@sanity/orderable-document-list'
+import { orderRankOrdering } from '@sanity/orderable-document-list'
 import { defineField, defineType } from 'sanity'
+
+import { newestFirstRankField } from '../lib/fields'
 
 export const testimonial = defineType({
   name: 'testimonial',
@@ -33,7 +35,7 @@ export const testimonial = defineType({
       type: 'string',
       description: 'e.g. "Bride, March 2026" or "Mother of the bride".',
     }),
-    orderRankField({ type: 'testimonial', newItemPosition: 'before' }),
+    newestFirstRankField('testimonial'),
   ],
   preview: { select: { title: 'name', subtitle: 'quote' } },
 })

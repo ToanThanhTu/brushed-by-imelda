@@ -2,6 +2,9 @@ import { TagIcon } from '@sanity/icons/Tag'
 import { orderRankField, orderRankOrdering } from '@sanity/orderable-document-list'
 import { defineArrayMember, defineField, defineType } from 'sanity'
 
+import { PHOTO_SIZES } from '../lib/constants'
+import { photoField } from '../lib/fields'
+
 export const serviceCategory = defineType({
   name: 'serviceCategory',
   title: 'Service category',
@@ -60,12 +63,14 @@ export const serviceCategory = defineType({
       description: 'e.g. "from $350"',
       hidden: ({ parent }) => !parent?.showOnHome,
     }),
-    defineField({
-      name: 'image',
-      title: 'Home page card photo',
-      type: 'siteImage',
-      hidden: ({ parent }) => !parent?.showOnHome,
-    }),
+    {
+      ...photoField({
+        name: 'image',
+        title: 'Home page card photo',
+        size: PHOTO_SIZES.serviceCard,
+      }),
+      hidden: ({ parent }: { parent?: { showOnHome?: boolean } }) => !parent?.showOnHome,
+    },
     orderRankField({ type: 'serviceCategory' }),
   ],
   preview: {
