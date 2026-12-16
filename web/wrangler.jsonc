@@ -4,6 +4,10 @@
   "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "brushed-by-imelda",
   "compatibility_date": "2026-11-01",
+  // Explicit so a deploy and the dashboard agree: the site is served at
+  // brushed-by-imelda.<subdomain>.workers.dev, and per-version preview links stay off.
+  "workers_dev": true,
+  "preview_urls": false,
   "assets": {
     "directory": "./out",
     // A real 404 status for unknown URLs. "single-page-application" would answer every typo
