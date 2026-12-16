@@ -122,36 +122,49 @@ So the site cannot go live with a `[PRICE]` or a dead WhatsApp link in it.
 
 ### Website: Cloudflare Workers Builds
 
-1. Cloudflare dashboard > **Workers & Pages** > **Create** > **Import a repository**, and pick
-   this repo.
+1. Cloudflare dashboard > **Workers & Pages** > **Create application** > **GitHub**, and pick
+   this repo. When GitHub asks, install the Cloudflare app for this repository only.
 2. Build settings:
 
-   | Setting           | Value                                                 |
-   | ----------------- | ----------------------------------------------------- |
-   | Root directory    | `/`                                                   |
-   | Build command     | `pnpm --filter @brushed/web build`                    |
-   | Deploy command    | `pnpm --filter @brushed/web run deploy`               |
-   | Build watch paths | include `web/*`, `pnpm-lock.yaml`; exclude `studio/*` |
+   | Setting           | Value                                                                       |
+   | ----------------- | --------------------------------------------------------------------------- |
+   | Name              | `brushed-by-imelda` (must match `name` in `web/wrangler.jsonc`)             |
+   | Production branch | `main`                                                                      |
+   | Root directory    | `web` (where Cloudflare finds `wrangler.jsonc` and runs both commands)      |
+   | Build command     | `pnpm build`                                                                |
+   | Deploy command    | `npx wrangler deploy`                                                       |
+   | Build watch paths | `web/*`, `pnpm-lock.yaml`, `pnpm-workspace.yaml`, `package.json` (optional) |
+
+   Node and pnpm need no setting: pnpm comes from `packageManager` in the root `package.json`,
+   and Cloudflare's default Node is 24.
 
 3. Build variables: `SANITY_PROJECT_ID`, `SANITY_DATASET=production`,
    `SITE_URL=https://<your domain>`, `SITE_ENV=production`. For non-production branch builds,
    set `SITE_ENV=preview`.
-4. Attach the custom domain under **Settings > Domains & Routes**.
-5. Optional: turn on **Web Analytics** for the domain. It sets no cookies, so no consent banner
+4. Under **Settings > Build**, enable the **build cache** (faster installs; the build script
+   still clears cached Sanity content, so a publish never ships old text) and turn off builds
+   for preview branches (CI already checks pull requests).
+5. Attach the custom domain under **Settings > Domains & Routes**. A custom domain matches
+   exactly, so `www` needs a proxied `AAAA` record to `100::` plus a redirect rule to the bare
+   domain.
+6. Optional: turn on **Web Analytics** for the domain. It sets no cookies, so no consent banner
    is needed. The CSP in `web/public/_headers` already allows its beacon.
 
+A good build log ends with `CSP: hashed inline scripts on 7 pages`, then the Wrangler upload.
+
 `web/wrangler.jsonc` must stay committed: without it Wrangler mistakes the project for a
-server-rendered Next.js app and the deploy fails.
+server-rendered Next.js app and the deploy fails. It also keeps the `workers.dev` address on and
+per-version preview links off, so a deploy never flips those switches in the dashboard.
 
 #### Soft launch on the free address
 
 Before the real domain exists, the site can run on its free Cloudflare address,
-`https://brushed-by-imelda.<your-subdomain>.workers.dev`. Skip step 4, and set
+`https://brushed-by-imelda.<your-subdomain>.workers.dev`. Skip step 5, and set
 `SITE_URL` to that address and `SITE_ENV=preview`. Preview builds accept `[placeholders]` and
 keep search engines out, so Imelda can finish the content on the live site. Replace the
 WhatsApp number before sharing the link: preview only warns about the placeholder.
 
-To go live properly: attach the domain (step 4), then change `SITE_URL` to it and `SITE_ENV`
+To go live properly: attach the domain (step 5), then change `SITE_URL` to it and `SITE_ENV`
 to `production`, and redeploy. The production build fails until every placeholder is gone.
 
 ### Publishing content: Sanity webhook to Cloudflare deploy hook
@@ -159,11 +172,24 @@ to `production`, and redeploy. The production build fails until every placeholde
 1. Cloudflare: the Worker > **Settings > Builds > Deploy Hooks** > create `sanity-production` on
    `main`. Copy the URL.
 2. Sanity: open [sanity.io/manage](https://www.sanity.io/manage), pick the project, then
-   **API**, then **Webhooks**, and create one with that URL, method `POST`, dataset
-   `production`, and triggers create, update and delete.
+   **API**, then **Webhooks**, and create one:
 
-A publish in the Studio now rebuilds the site; it is live in about one to two minutes.
-Bursts of edits collapse into a single build.
+   | Field            | Value                                                               |
+   | ---------------- | ------------------------------------------------------------------- |
+   | URL              | the deploy hook URL                                                 |
+   | Dataset          | `production`                                                        |
+   | Trigger on       | Create, Update, Delete (unpublishing counts as Delete)              |
+   | Filter           | `!(_type match "sanity.*")` (a photo upload alone does not rebuild) |
+   | Projection       | `{_id}` (Cloudflare ignores the body)                               |
+   | HTTP method      | `POST`, no headers, no secret                                       |
+   | Drafts, versions | off, so only publishing rebuilds the site                           |
+
+A publish in the Studio now rebuilds the site; it is live in about two to three minutes. While
+a hook build is still queued, more publishes join it; once it is running, the next publish
+queues one more build. A burst of edits therefore costs one or two builds.
+
+If a publish does not start a build, check the webhook's **⋯** menu > **Show attempts log** in
+Sanity. It retries twice, 30 seconds apart, and gives up on any 4xx response.
 
 **The deploy hook URL is a credential.** Keep it in the two dashboards only: never in the repo,
 never in chat. If it leaks, delete the hook and create a new one.
